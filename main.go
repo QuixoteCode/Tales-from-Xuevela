@@ -201,15 +201,21 @@ func drawBlankGenderCharacterIcon() {
 
     pixels := make([]uint32, width*height)
 
+    greyBackground := RGB(128, 128, 128)
+
+	// Background
     for i := range pixels {
-        pixels[i] = 0xFF0000FF
+        pixels[i] = greyBackground
     }
 
-	for i := 0; i < 50; i++ {
-		pixels[i] = 0xFF808080
-	}
-	
     display.DrawCanvas(pixels, width, height)
+}
+
+// Done so its easier to draw and mantain
+func RGB(r, g, b uint8) uint32 {
+    return (uint32(r) << 16) |
+           (uint32(g) << 8) |
+           uint32(b)
 }
 
 func startGame() {

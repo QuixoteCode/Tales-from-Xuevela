@@ -171,7 +171,7 @@ static void drawNativeCanvas(const uint32_t *pixels, int width, int height) {
         return;
     }
 
-    // Copy pixel data before scheduling the UI update.
+    // Copy pixel data before scheduling the UI update
     NSData *pixelData = [NSData dataWithBytes:pixels length:width * height * 4];
 
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -180,7 +180,7 @@ static void drawNativeCanvas(const uint32_t *pixels, int width, int height) {
             return;
         }
 
-        // Create the bitmap.
+        // Create the bitmap
         NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc]
             initWithBitmapDataPlanes:NULL
             pixelsWide:width
@@ -194,7 +194,7 @@ static void drawNativeCanvas(const uint32_t *pixels, int width, int height) {
             bytesPerRow:width * 4
             bitsPerPixel:32];
 
-        // Convert RGBA pixels into the bitmap's memory.
+        // Convert RGBA pixels into the bitmap's memory
         unsigned char *destination = [bitmap bitmapData];
         const uint32_t *source = (const uint32_t *)[pixelData bytes];
 
@@ -202,18 +202,22 @@ static void drawNativeCanvas(const uint32_t *pixels, int width, int height) {
 
             uint32_t color = source[i];
 
-            destination[i * 4 + 0] = (color >> 24) & 0xFF;
-            destination[i * 4 + 1] = (color >> 16) & 0xFF;
-            destination[i * 4 + 2] = (color >> 8) & 0xFF;
-            destination[i * 4 + 3] = color & 0xFF;
+            uint8_t r = (color >> 16) & 0xFF;
+            uint8_t g = (color >> 8) & 0xFF;
+            uint8_t b = color & 0xFF;
+
+            destination[i * 4 + 0] = r;
+            destination[i * 4 + 1] = g;
+            destination[i * 4 + 2] = b;
+            destination[i * 4 + 3] = 255;
         }
 
-        // Create the image.
+        // Create the image
         NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize(width, height)];
 
         [image addRepresentation:bitmap];
 
-        // Display it.
+        // Display it
         [canvasView setImage:image];
     });
 }
@@ -305,7 +309,7 @@ func Input(prompt string) string {
     return C.GoString(cResult)
 }
 
-// DrawCanvas displays an RGBA pixel array in the native canvas.
+// DrawCanvas displays an RGBA pixel array in the native canvas
 func DrawCanvas(pixels []uint32, width, height int) {
 
     if width <= 0 || height <= 0 || len(pixels) != width*height {
