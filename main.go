@@ -5,6 +5,7 @@ import (
 	"time"
 	"strings"
 	"math/rand"
+	"math"
 	"os"
 	"runtime"
 	"Tales-from-Xuevela-main/display"
@@ -201,12 +202,51 @@ func drawBlankGenderCharacterIcon() {
 
     pixels := make([]uint32, width*height)
 
-    greyBackground := RGB(128, 128, 128)
-
 	// Background
+    greyBackground := RGB(128, 128, 128)
     for i := range pixels {
         pixels[i] = greyBackground
     }
+
+	// Horizontal black line at the base of the bust
+	blackBase := RGB(0, 0, 0)
+	for x := 10; x <= 40; x++ {
+		pixels[40*width+x] = blackBase
+	}
+
+	// Neck black lines
+	blackNeck := RGB(0, 0, 0)
+	for y := 30; y <= 40; y++ {
+    	pixels[y*width+20] = blackNeck
+    	pixels[y*width+30] = blackNeck
+	}
+
+	// Face (Im fully aware of its unfortunate name but nothing beats simplicity and convenience)
+	blackFace := RGB(0, 0, 0)
+	centreY := 25
+	centreX := 35
+	radius := 5
+	previousX := centreX
+	for y := 20; y <= 30; y++ {
+		distanceY := y - centreY
+		distanceX := int(math.Round(math.Sqrt(float64(radius*radius - distanceY*distanceY))))
+	
+		currentX := centreX + distanceX
+	
+		// Draw any missing pixels between consecutive rows
+		if y > 20 {
+			minX := min(previousX, currentX)
+			maxX := max(previousX, currentX)
+	
+			for x := minX; x <= maxX; x++ {
+				pixels[y*width+x] = blackFace
+			}
+		} else {
+			pixels[y*width+currentX] = blackFace
+		}
+	
+		previousX = currentX
+	}
 
     display.DrawCanvas(pixels, width, height)
 }
