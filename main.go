@@ -202,17 +202,20 @@ func drawBlankGenderCharacterIcon() {
 
     pixels := make([]uint32, width*height)
 
+
 	// Background
     greyBackground := RGB(128, 128, 128)
     for i := range pixels {
         pixels[i] = greyBackground
     }
 
+
 	// Horizontal black line at the base of the bust
 	blackBase := RGB(0, 0, 0)
 	for x := 10; x <= 40; x++ {
 		pixels[40*width+x] = blackBase
 	}
+
 
 	// Neck black lines
 	blackNeck := RGB(0, 0, 0)
@@ -221,31 +224,62 @@ func drawBlankGenderCharacterIcon() {
     	pixels[y*width+30] = blackNeck
 	}
 
+
 	// Face (Im fully aware of its unfortunate name but nothing beats simplicity and convenience)
 	blackFace := RGB(0, 0, 0)
-	centreY := 25
-	centreX := 35
-	radius := 5
+	centreY := 20
+	centreX := 30
+	radius := 10
 	previousX := centreX
-	for y := 20; y <= 30; y++ {
-		distanceY := y - centreY
-		distanceX := int(math.Round(math.Sqrt(float64(radius*radius - distanceY*distanceY))))
+
+	for y := 10; y <= 30; y++ {
+    	distanceY := y - centreY
+    	distanceX := int(math.Round(math.Sqrt(float64(radius*radius - distanceY*distanceY))))
+
+    	currentX := centreX + distanceX
+
+    	// Draw any missing pixels between consecutive rows
+    	if y > 10 {
+        	minX := min(previousX, currentX)
+        	maxX := max(previousX, currentX)
+
+        	for x := minX; x <= maxX; x++ {
+            	pixels[y*width+x] = blackFace
+        	}
+    	} else {
+        	pixels[y*width+currentX] = blackFace
+    	}
+
+    	previousX = currentX
+	}
+
 	
-		currentX := centreX + distanceX
-	
-		// Draw any missing pixels between consecutive rows
-		if y > 20 {
-			minX := min(previousX, currentX)
-			maxX := max(previousX, currentX)
-	
-			for x := minX; x <= maxX; x++ {
-				pixels[y*width+x] = blackFace
-			}
-		} else {
-			pixels[y*width+currentX] = blackFace
-		}
-	
-		previousX = currentX
+	// Back of the head
+	blackBackHead := RGB(0, 0, 0)
+	backHeadCentreY := 20
+	backHeadCentrX := 20
+	backHeadRadius := 10
+	horizontalScale := 0.5
+	previousBackHeadX := backHeadCentrX
+
+	for y := 10; y <= 30; y++ {
+    	distanceY := y - backHeadCentreY
+    	distanceX := int(math.Round(float64(backHeadRadius) * math.Sqrt(float64(backHeadRadius*backHeadRadius-distanceY*distanceY)) / float64(backHeadRadius) * horizontalScale))
+
+    	currentX := backHeadCentrX - distanceX
+
+    	if y > 10 {
+        	minX := min(previousBackHeadX, currentX)
+        	maxX := max(previousBackHeadX, currentX)
+
+        	for x := minX; x <= maxX; x++ {
+            	pixels[y*width+x] = blackBackHead
+        	}
+    	} else {
+        	pixels[y*width+currentX] = blackBackHead
+    	}
+
+    	previousBackHeadX = currentX
 	}
 
     display.DrawCanvas(pixels, width, height)
