@@ -236,7 +236,8 @@ func drawBlankGenderCharacterIcon() {
     	distanceY := y - centreY
     	distanceX := int(math.Round(math.Sqrt(float64(radius*radius - distanceY*distanceY))))
 
-    	currentX := centreX + distanceX
+		// Shifts the face one pixel right to connect smoothly with the top curve
+    	currentX := centreX + distanceX + 1
 
     	// Draw any missing pixels between consecutive rows
     	if y > 10 {
@@ -280,6 +281,40 @@ func drawBlankGenderCharacterIcon() {
     	}
 
     	previousBackHeadX = currentX
+	}
+
+	// Top curved line connecting both sides of the head
+	blackTop := RGB(0, 0, 0)
+	topCentreX := 25
+	topCentreY := 10
+	topRadiusX := 5
+	topRadiusY := 2
+
+	previousY := -1
+
+	for x := 20; x <= 30; x++ {
+    	distanceX := float64(x - topCentreX)
+
+    	distanceY := int(math.Round(
+        	float64(topRadiusY) *
+            	math.Sqrt(1.0-(distanceX*distanceX)/float64(topRadiusX*topRadiusX)),
+    	))
+
+    	currentY := topCentreY - distanceY
+
+    	// Fill gaps between consecutive pixels
+    	if previousY != -1 {
+        	minY := min(previousY, currentY)
+        	maxY := max(previousY, currentY)
+
+        	for y := minY; y <= maxY; y++ {
+            	pixels[y*width+x] = blackTop
+        	}
+    	} else {
+        	pixels[currentY*width+x] = blackTop
+    	}
+
+    	previousY = currentY
 	}
 
     display.DrawCanvas(pixels, width, height)
