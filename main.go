@@ -204,11 +204,10 @@ func drawBlankGenderCharacterIcon() {
 
 
 	// Background
-    greyBackground := RGB(128, 128, 128)
+    whiteBackground := RGB(255, 255, 255)
     for i := range pixels {
-        pixels[i] = greyBackground
+        pixels[i] = whiteBackground
     }
-
 
 	// Horizontal black line at the base of the bust
 	blackBase := RGB(0, 0, 0)
@@ -283,6 +282,7 @@ func drawBlankGenderCharacterIcon() {
     	previousBackHeadX = currentX
 	}
 
+
 	// Top curved line connecting both sides of the head
 	blackTop := RGB(0, 0, 0)
 	topCentreX := 25
@@ -316,6 +316,75 @@ func drawBlankGenderCharacterIcon() {
 
     	previousY = currentY
 	}
+
+
+	// Question mark in the middle of the face
+	whiteQuestionMark := RGB(255, 255, 255)
+
+	// Upper curved part of the question mark
+	questionMark := []struct {
+    	x, y int
+	}{
+    	{23, 16}, {24, 15}, {25, 14}, {26, 14},
+    	{27, 14}, {28, 15}, {29, 16}, {29, 17},
+    	{29, 18}, {28, 19}, {27, 20}, {26, 21},
+    	{25, 22},
+	}
+
+	// Draw the curved upper part of the question mark
+	for _, p := range questionMark {
+    	pixels[p.y*width+p.x] = whiteQuestionMark
+	}
+
+	// Vertical ending of the question mark
+	for y := 23; y <= 25; y++ {
+    	pixels[y*width+25] = whiteQuestionMark
+	}
+
+	// Dot of the question mark
+	pixels[28*width+25] = whiteQuestionMark
+
+
+	// TODO make it doesnt override the black corrections
+	// Grey interior of the head - skin
+	greyHead := RGB(128, 128, 128)
+
+	for y := 10; y <= 30; y++ {
+    	distanceY := y - 20
+
+    	// Right limit of the back of the head
+    	backDistanceX := int(math.Round(float64(10) * math.Sqrt(float64(100-distanceY*distanceY)) / 10 * 0.5,))
+    	leftLimit := 20 - backDistanceX
+
+    	// Left limit of the front of the head
+    	frontDistanceX := int(math.Round(math.Sqrt(float64(100-distanceY*distanceY)),))
+    	rightLimit := 30 + frontDistanceX + 1
+
+    	for x := leftLimit + 1; x < rightLimit; x++ {
+        	pixels[y*width+x] = greyHead
+    	}
+	}
+
+	// Fill the neck
+	for y := 31; y < 40; y++ {
+    	for x := 21; x < 30; x++ {
+        	pixels[y*width+x] = greyHead
+    	}
+	}
+
+	// Fill above the curved top of the head
+	for x := 20; x <= 30; x++ {
+    	distanceX := float64(x - 25)
+
+    	distanceY := int(math.Round(2 * math.Sqrt(1.0-(distanceX*distanceX)/25.0),))
+
+    	topY := 10 - distanceY
+
+    	for y := topY + 1; y < 10; y++ {
+        	pixels[y*width+x] = greyHead
+    	}
+	}
+
 
     display.DrawCanvas(pixels, width, height)
 }
