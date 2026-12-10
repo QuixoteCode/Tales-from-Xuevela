@@ -345,7 +345,6 @@ func drawBlankGenderCharacterIcon() {
 	pixels[28*width+25] = whiteQuestionMark
 
 
-	// TODO make it doesnt override the black corrections
 	// Grey interior of the head - skin
 	greyHead := RGB(128, 128, 128)
 
@@ -383,6 +382,99 @@ func drawBlankGenderCharacterIcon() {
     	for y := topY + 1; y < 10; y++ {
         	pixels[y*width+x] = greyHead
     	}
+	}
+
+
+	// Redraw the question mark (white)
+	for _, p := range questionMark {
+    	pixels[p.y*width+p.x] = whiteQuestionMark
+	}
+
+	for y := 23; y <= 25; y++ {
+    	pixels[y*width+25] = whiteQuestionMark
+	}
+
+	pixels[28*width+25] = whiteQuestionMark
+
+
+	// Redraw the black outline of the head
+	blackOutline := RGB(0, 0, 0)
+
+	/* Redraw the black outline of the head:
+			- 1. Back of the head */
+	redrawPreviousBackHeadX := 20
+
+	for y := 10; y <= 30; y++ {
+    	distanceY := y - 20
+
+    	distanceX := int(math.Round(10 * math.Sqrt(float64(100-distanceY*distanceY)) / 10 * 0.5,))
+
+    	currentX := 20 - distanceX
+
+    	if y > 10 {
+        	minX := min(redrawPreviousBackHeadX, currentX)
+        	maxX := max(redrawPreviousBackHeadX, currentX)
+
+        	for x := minX; x <= maxX; x++ {
+            	pixels[y*width+x] = blackOutline
+        	}
+    	} else {
+        	pixels[y*width+currentX] = blackOutline
+    	}
+
+    	redrawPreviousBackHeadX = currentX
+	}
+
+	/* Redraw the black outline of the head:
+			- 2. Front of the head */
+	redrawPreviousFaceX := 0
+
+	for y := 10; y <= 30; y++ {
+    	distanceY := y - 20
+
+    	distanceX := int(math.Round(math.Sqrt(float64(100-distanceY*distanceY)),))
+
+    	currentX := 30 + distanceX + 1
+
+    	if y > 10 {
+        	minX := min(redrawPreviousFaceX, currentX)
+        	maxX := max(redrawPreviousFaceX, currentX)
+
+        	for x := minX; x <= maxX; x++ {
+            	pixels[y*width+x] = blackOutline
+        	}
+    	} else {
+        	pixels[y*width+currentX] = blackOutline
+    	}
+
+    	redrawPreviousFaceX = currentX
+	}
+
+	/* Redraw the black outline of the head:
+			- 3. Top curved connection */
+	redrawPreviousY := -1
+
+	for x := 20; x <= 30; x++ {
+    	distanceX := float64(x - 25)
+
+    	distanceY := int(math.Round(
+        	2 * math.Sqrt(1.0-(distanceX*distanceX)/25.0),
+    	))
+
+    	currentY := 10 - distanceY
+
+    	if redrawPreviousY != -1 {
+        	minY := min(redrawPreviousY, currentY)
+        	maxY := max(redrawPreviousY, currentY)
+
+        	for y := minY; y <= maxY; y++ {
+            	pixels[y*width+x] = blackOutline
+        	}
+    	} else {
+        	pixels[currentY*width+x] = blackOutline
+    	}
+
+    	redrawPreviousY = currentY
 	}
 
 
