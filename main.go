@@ -226,22 +226,22 @@ func drawBlankGenderCharacterIcon() {
 
 	// Face (Im fully aware of its unfortunate name but nothing beats simplicity and convenience)
 	blackFace := RGB(0, 0, 0)
-	centreY := 20
-	centreX := 30
-	radius := 10
-	previousX := centreX
+	faceCentreY := 20
+	faceCentreX := 30
+	faceRadius := 10
+	horizontalScale := 0.5
+	previousFaceX := faceCentreX
 
 	for y := 10; y <= 30; y++ {
-    	distanceY := y - centreY
-    	distanceX := int(math.Round(math.Sqrt(float64(radius*radius - distanceY*distanceY))))
+    	distanceY := y - faceCentreY
+    	distanceX := int(math.Round(float64(faceRadius) * math.Sqrt(float64(faceRadius*faceRadius-distanceY*distanceY)) / float64(faceRadius) * horizontalScale))
 
-		// Shifts the face one pixel right to connect smoothly with the top curve
-    	currentX := centreX + distanceX + 1
+    	currentX := faceCentreX + distanceX
 
     	// Draw any missing pixels between consecutive rows
     	if y > 10 {
-        	minX := min(previousX, currentX)
-        	maxX := max(previousX, currentX)
+        	minX := min(previousFaceX, currentX)
+        	maxX := max(previousFaceX, currentX)
 
         	for x := minX; x <= maxX; x++ {
             	pixels[y*width+x] = blackFace
@@ -250,7 +250,7 @@ func drawBlankGenderCharacterIcon() {
         	pixels[y*width+currentX] = blackFace
     	}
 
-    	previousX = currentX
+    	previousFaceX = currentX
 	}
 
 	
@@ -259,7 +259,6 @@ func drawBlankGenderCharacterIcon() {
 	backHeadCentreY := 20
 	backHeadCentrX := 20
 	backHeadRadius := 10
-	horizontalScale := 0.5
 	previousBackHeadX := backHeadCentrX
 
 	for y := 10; y <= 30; y++ {
@@ -356,8 +355,8 @@ func drawBlankGenderCharacterIcon() {
     	leftLimit := 20 - backDistanceX
 
     	// Left limit of the front of the head
-    	frontDistanceX := int(math.Round(math.Sqrt(float64(100-distanceY*distanceY)),))
-    	rightLimit := 30 + frontDistanceX + 1
+    	frontDistanceX := int(math.Round(float64(10) * math.Sqrt(float64(100-distanceY*distanceY)) / 10 * horizontalScale))
+    	rightLimit := 30 + frontDistanceX
 
     	for x := leftLimit + 1; x < rightLimit; x++ {
         	pixels[y*width+x] = greyHead
@@ -427,27 +426,27 @@ func drawBlankGenderCharacterIcon() {
 
 	/* Redraw the black outline of the head:
 			- 2. Front of the head */
-	redrawPreviousFaceX := 0
+	redrawPreviousFaceX := 30
 
 	for y := 10; y <= 30; y++ {
-    	distanceY := y - 20
-
-    	distanceX := int(math.Round(math.Sqrt(float64(100-distanceY*distanceY)),))
-
-    	currentX := 30 + distanceX + 1
-
-    	if y > 10 {
-        	minX := min(redrawPreviousFaceX, currentX)
-        	maxX := max(redrawPreviousFaceX, currentX)
-
-        	for x := minX; x <= maxX; x++ {
-            	pixels[y*width+x] = blackOutline
-        	}
-    	} else {
-        	pixels[y*width+currentX] = blackOutline
-    	}
-
-    	redrawPreviousFaceX = currentX
+		distanceY := y - 20
+			
+		distanceX := int(math.Round(10 * math.Sqrt(float64(100-distanceY*distanceY)) / 10 * horizontalScale))
+			
+		currentX := 30 + distanceX
+			
+		if y > 10 {
+			minX := min(redrawPreviousFaceX, currentX)
+			maxX := max(redrawPreviousFaceX, currentX)
+			
+			for x := minX; x <= maxX; x++ {
+				pixels[y*width+x] = blackOutline
+			}
+		} else {
+			pixels[y*width+currentX] = blackOutline
+		}
+			
+			redrawPreviousFaceX = currentX
 	}
 
 	/* Redraw the black outline of the head:
