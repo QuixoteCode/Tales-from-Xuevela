@@ -219,8 +219,8 @@ func drawBlankGenderCharacterIcon() {
 	// Neck black lines
 	blackNeck := RGB(0, 0, 0)
 	for y := 30; y <= 40; y++ {
-    	pixels[y*width+20] = blackNeck
-    	pixels[y*width+30] = blackNeck
+		pixels[y*width+21] = blackNeck
+		pixels[y*width+29] = blackNeck
 	}
 
 
@@ -330,18 +330,21 @@ func drawBlankGenderCharacterIcon() {
     	{25, 22},
 	}
 
-	// Draw the curved upper part of the question mark
+	// Draw the curved upper part
 	for _, p := range questionMark {
     	pixels[p.y*width+p.x] = whiteQuestionMark
+    	pixels[p.y*width+p.x+1] = whiteQuestionMark
 	}
 
-	// Vertical ending of the question mark
+	// Vertical ending
 	for y := 23; y <= 25; y++ {
     	pixels[y*width+25] = whiteQuestionMark
+    	pixels[y*width+26] = whiteQuestionMark
 	}
 
-	// Dot of the question mark
+	// Dot
 	pixels[28*width+25] = whiteQuestionMark
+	pixels[28*width+26] = whiteQuestionMark
 
 
 	// Grey interior of the head - skin
@@ -365,7 +368,7 @@ func drawBlankGenderCharacterIcon() {
 
 	// Fill the neck
 	for y := 31; y < 40; y++ {
-    	for x := 21; x < 30; x++ {
+    	for x := 22; x < 29; x++ {
         	pixels[y*width+x] = greyHead
     	}
 	}
@@ -384,16 +387,26 @@ func drawBlankGenderCharacterIcon() {
 	}
 
 
-	// Redraw the question mark (white)
+	// Redraw the question mark 
+
+	/* Redraw the question mark 
+			- 1. Upper curved part */
 	for _, p := range questionMark {
     	pixels[p.y*width+p.x] = whiteQuestionMark
+    	pixels[p.y*width+p.x+1] = whiteQuestionMark
 	}
 
+	/* Redraw the question mark 
+			- 2. Vertical ending */
 	for y := 23; y <= 25; y++ {
     	pixels[y*width+25] = whiteQuestionMark
+    	pixels[y*width+26] = whiteQuestionMark
 	}
 
+	/* Redraw the question mark 
+			- 3. Dot */
 	pixels[28*width+25] = whiteQuestionMark
+	pixels[28*width+26] = whiteQuestionMark
 
 
 	// Redraw the black outline of the head
