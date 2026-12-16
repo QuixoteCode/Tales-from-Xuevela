@@ -195,302 +195,179 @@ func main() {
     display.Run()
 }
 
+
 func drawBlankGenderCharacterIcon() {
 
-    const width = 50
-    const height = 50
+	const width = 50
+	const height = 50
 
-    pixels := make([]uint32, width*height)
-
+	pixels := make([]uint32, width*height)
 
 	// Background
-    whiteBackground := RGB(255, 255, 255)
-    for i := range pixels {
-        pixels[i] = whiteBackground
-    }
+	whiteBackground := RGB(255, 255, 255)
+	for i := range pixels {
+		pixels[i] = whiteBackground
+	}
 
 	// Horizontal black line at the base of the bust
-	blackBase := RGB(0, 0, 0)
+	black := RGB(0, 0, 0)
 	for x := 10; x <= 40; x++ {
-		pixels[40*width+x] = blackBase
+		pixels[40*width+x] = black
 	}
-
 
 	// Neck black lines
-	blackNeck := RGB(0, 0, 0)
 	for y := 30; y <= 40; y++ {
-		pixels[y*width+21] = blackNeck
-		pixels[y*width+29] = blackNeck
+		pixels[y*width+21] = black
+		pixels[y*width+29] = black
 	}
-
 
 	// Face (Im fully aware of its unfortunate name but nothing beats simplicity and convenience)
-	blackFace := RGB(0, 0, 0)
-	faceCentreY := 20
-	faceCentreX := 30
-	faceRadius := 10
-	horizontalScale := 0.5
-	previousFaceX := faceCentreX
-
-	for y := 10; y <= 30; y++ {
-    	distanceY := y - faceCentreY
-    	distanceX := int(math.Round(float64(faceRadius) * math.Sqrt(float64(faceRadius*faceRadius-distanceY*distanceY)) / float64(faceRadius) * horizontalScale))
-
-    	currentX := faceCentreX + distanceX
-
-    	// Draw any missing pixels between consecutive rows
-    	if y > 10 {
-        	minX := min(previousFaceX, currentX)
-        	maxX := max(previousFaceX, currentX)
-
-        	for x := minX; x <= maxX; x++ {
-            	pixels[y*width+x] = blackFace
-        	}
-    	} else {
-        	pixels[y*width+currentX] = blackFace
-    	}
-
-    	previousFaceX = currentX
-	}
-
-	
-	// Back of the head
-	blackBackHead := RGB(0, 0, 0)
-	backHeadCentreY := 20
-	backHeadCentrX := 20
-	backHeadRadius := 10
-	previousBackHeadX := backHeadCentrX
-
-	for y := 10; y <= 30; y++ {
-    	distanceY := y - backHeadCentreY
-    	distanceX := int(math.Round(float64(backHeadRadius) * math.Sqrt(float64(backHeadRadius*backHeadRadius-distanceY*distanceY)) / float64(backHeadRadius) * horizontalScale))
-
-    	currentX := backHeadCentrX - distanceX
-
-    	if y > 10 {
-        	minX := min(previousBackHeadX, currentX)
-        	maxX := max(previousBackHeadX, currentX)
-
-        	for x := minX; x <= maxX; x++ {
-            	pixels[y*width+x] = blackBackHead
-        	}
-    	} else {
-        	pixels[y*width+currentX] = blackBackHead
-    	}
-
-    	previousBackHeadX = currentX
-	}
-
+	const (
+		faceCentreY = 20
+		faceCentreX = 30
+		backHeadCentrX = 20
+		radius = 10
+		horizontalScale = 0.5
+	)
 
 	// Top curved line connecting both sides of the head
-	blackTop := RGB(0, 0, 0)
-	topCentreX := 25
-	topCentreY := 10
-	topRadiusX := 5
-	topRadiusY := 2
+	// Back of the head
+	// Front of the head
+	// Grey interior of the head - skin
+	for y := 10; y <= 30; y++ {
+		distanceY := y - faceCentreY
 
-	previousY := -1
+		distanceX := int(math.Round(
+			math.Sqrt(float64(radius*radius-distanceY*distanceY)) * horizontalScale,
+		))
 
-	for x := 20; x <= 30; x++ {
-    	distanceX := float64(x - topCentreX)
+		leftLimit := backHeadCentrX - distanceX
+		rightLimit := faceCentreX + distanceX
 
-    	distanceY := int(math.Round(
-        	float64(topRadiusY) *
-            	math.Sqrt(1.0-(distanceX*distanceX)/float64(topRadiusX*topRadiusX)),
-    	))
-
-    	currentY := topCentreY - distanceY
-
-    	// Fill gaps between consecutive pixels
-    	if previousY != -1 {
-        	minY := min(previousY, currentY)
-        	maxY := max(previousY, currentY)
-
-        	for y := minY; y <= maxY; y++ {
-            	pixels[y*width+x] = blackTop
-        	}
-    	} else {
-        	pixels[currentY*width+x] = blackTop
-    	}
-
-    	previousY = currentY
+		// Grey interior of the head
+		for x := leftLimit + 1; x < rightLimit; x++ {
+			pixels[y*width+x] = RGB(128, 128, 128)
+		}
 	}
 
+	// Fill the neck
+	for y := 31; y < 40; y++ {
+		for x := 22; x < 29; x++ {
+			pixels[y*width+x] = RGB(128, 128, 128)
+		}
+	}
+
+	// Fill above the curved top of the head
+	for x := 20; x <= 30; x++ {
+		distanceX := float64(x - 25)
+		topY := 10 - int(math.Round(2*math.Sqrt(1-distanceX*distanceX/25)))
+
+		for y := topY + 1; y < 10; y++ {
+			pixels[y*width+x] = RGB(128, 128, 128)
+		}
+	}
 
 	// Question mark in the middle of the face
-	whiteQuestionMark := RGB(255, 255, 255)
+	whiteQuestionMark := whiteBackground
 
 	// Upper curved part of the question mark
 	questionMark := []struct {
-    	x, y int
+		x, y int
 	}{
-    	{23, 16}, {24, 15}, {25, 14}, {26, 14},
-    	{27, 14}, {28, 15}, {29, 16}, {29, 17},
-    	{29, 18}, {28, 19}, {27, 20}, {26, 21},
-    	{25, 22},
+		{23, 16}, {24, 15}, {25, 14}, {26, 14},
+		{27, 14}, {28, 15}, {29, 16}, {29, 17},
+		{29, 18}, {28, 19}, {27, 20}, {26, 21},
+		{25, 22},
 	}
 
 	// Draw the curved upper part
 	for _, p := range questionMark {
-    	pixels[p.y*width+p.x] = whiteQuestionMark
-    	pixels[p.y*width+p.x+1] = whiteQuestionMark
+		pixels[p.y*width+p.x] = whiteQuestionMark
+		pixels[p.y*width+p.x+1] = whiteQuestionMark
 	}
 
 	// Vertical ending
 	for y := 23; y <= 25; y++ {
-    	pixels[y*width+25] = whiteQuestionMark
-    	pixels[y*width+26] = whiteQuestionMark
+		pixels[y*width+25] = whiteQuestionMark
+		pixels[y*width+26] = whiteQuestionMark
 	}
 
 	// Dot
 	pixels[28*width+25] = whiteQuestionMark
 	pixels[28*width+26] = whiteQuestionMark
 
-
-	// Grey interior of the head - skin
-	greyHead := RGB(128, 128, 128)
-
-	for y := 10; y <= 30; y++ {
-    	distanceY := y - 20
-
-    	// Right limit of the back of the head
-    	backDistanceX := int(math.Round(float64(10) * math.Sqrt(float64(100-distanceY*distanceY)) / 10 * 0.5,))
-    	leftLimit := 20 - backDistanceX
-
-    	// Left limit of the front of the head
-    	frontDistanceX := int(math.Round(float64(10) * math.Sqrt(float64(100-distanceY*distanceY)) / 10 * horizontalScale))
-    	rightLimit := 30 + frontDistanceX
-
-    	for x := leftLimit + 1; x < rightLimit; x++ {
-        	pixels[y*width+x] = greyHead
-    	}
-	}
-
-	// Fill the neck
-	for y := 31; y < 40; y++ {
-    	for x := 22; x < 29; x++ {
-        	pixels[y*width+x] = greyHead
-    	}
-	}
-
-	// Fill above the curved top of the head
-	for x := 20; x <= 30; x++ {
-    	distanceX := float64(x - 25)
-
-    	distanceY := int(math.Round(2 * math.Sqrt(1.0-(distanceX*distanceX)/25.0),))
-
-    	topY := 10 - distanceY
-
-    	for y := topY + 1; y < 10; y++ {
-        	pixels[y*width+x] = greyHead
-    	}
-	}
-
-
-	// Redraw the question mark 
-
-	/* Redraw the question mark 
-			- 1. Upper curved part */
-	for _, p := range questionMark {
-    	pixels[p.y*width+p.x] = whiteQuestionMark
-    	pixels[p.y*width+p.x+1] = whiteQuestionMark
-	}
-
-	/* Redraw the question mark 
-			- 2. Vertical ending */
-	for y := 23; y <= 25; y++ {
-    	pixels[y*width+25] = whiteQuestionMark
-    	pixels[y*width+26] = whiteQuestionMark
-	}
-
-	/* Redraw the question mark 
-			- 3. Dot */
-	pixels[28*width+25] = whiteQuestionMark
-	pixels[28*width+26] = whiteQuestionMark
-
-
 	// Redraw the black outline of the head
-	blackOutline := RGB(0, 0, 0)
+	blackOutline := black
 
 	/* Redraw the black outline of the head:
-			- 1. Back of the head */
-	redrawPreviousBackHeadX := 20
+			- 1. Back and front of the head */
+	redrawPreviousBackHeadX := backHeadCentrX
+	redrawPreviousFaceX := faceCentreX
 
 	for y := 10; y <= 30; y++ {
-    	distanceY := y - 20
+		distanceY := y - faceCentreY
 
-    	distanceX := int(math.Round(10 * math.Sqrt(float64(100-distanceY*distanceY)) / 10 * 0.5,))
+		distanceX := int(math.Round(
+			math.Sqrt(float64(radius*radius-distanceY*distanceY)) * horizontalScale,
+		))
 
-    	currentX := 20 - distanceX
+		currentBackX := backHeadCentrX - distanceX
+		currentFaceX := faceCentreX + distanceX
 
-    	if y > 10 {
-        	minX := min(redrawPreviousBackHeadX, currentX)
-        	maxX := max(redrawPreviousBackHeadX, currentX)
-
-        	for x := minX; x <= maxX; x++ {
-            	pixels[y*width+x] = blackOutline
-        	}
-    	} else {
-        	pixels[y*width+currentX] = blackOutline
-    	}
-
-    	redrawPreviousBackHeadX = currentX
-	}
-
-	/* Redraw the black outline of the head:
-			- 2. Front of the head */
-	redrawPreviousFaceX := 30
-
-	for y := 10; y <= 30; y++ {
-		distanceY := y - 20
-			
-		distanceX := int(math.Round(10 * math.Sqrt(float64(100-distanceY*distanceY)) / 10 * horizontalScale))
-			
-		currentX := 30 + distanceX
-			
-		if y > 10 {
-			minX := min(redrawPreviousFaceX, currentX)
-			maxX := max(redrawPreviousFaceX, currentX)
-			
-			for x := minX; x <= maxX; x++ {
-				pixels[y*width+x] = blackOutline
-			}
-		} else {
-			pixels[y*width+currentX] = blackOutline
+		for x := min(redrawPreviousBackHeadX, currentBackX); x <= max(redrawPreviousBackHeadX, currentBackX); x++ {
+			pixels[y*width+x] = blackOutline
 		}
-			
-			redrawPreviousFaceX = currentX
+
+		for x := min(redrawPreviousFaceX, currentFaceX); x <= max(redrawPreviousFaceX, currentFaceX); x++ {
+			pixels[y*width+x] = blackOutline
+		}
+
+		redrawPreviousBackHeadX = currentBackX
+		redrawPreviousFaceX = currentFaceX
 	}
 
 	/* Redraw the black outline of the head:
-			- 3. Top curved connection */
+			- 2. Top curved connection */
 	redrawPreviousY := -1
 
 	for x := 20; x <= 30; x++ {
-    	distanceX := float64(x - 25)
+		distanceX := float64(x - 25)
 
-    	distanceY := int(math.Round(
-        	2 * math.Sqrt(1.0-(distanceX*distanceX)/25.0),
-    	))
+		currentY := 10 - int(math.Round(
+			2*math.Sqrt(1-distanceX*distanceX/25),
+		))
 
-    	currentY := 10 - distanceY
+		if redrawPreviousY == -1 {
+			pixels[currentY*width+x] = blackOutline
+		} else {
+			for y := min(redrawPreviousY, currentY); y <= max(redrawPreviousY, currentY); y++ {
+				pixels[y*width+x] = blackOutline
+			}
+		}
 
-    	if redrawPreviousY != -1 {
-        	minY := min(redrawPreviousY, currentY)
-        	maxY := max(redrawPreviousY, currentY)
+		redrawPreviousY = currentY
+	}
 
-        	for y := minY; y <= maxY; y++ {
-            	pixels[y*width+x] = blackOutline
-        	}
-    	} else {
-        	pixels[currentY*width+x] = blackOutline
-    	}
+	display.DrawCanvas(pixels, width, height)
+}
 
-    	redrawPreviousY = currentY
+func drawMaleCharacterIcon() {
+
+	const width = 50
+	const height = 50
+
+	pixels := make([]uint32, width*height)
+
+	// Background
+	whiteBackground := RGB(255, 255, 255)
+	for i := range pixels {
+		pixels[i] = whiteBackground
 	}
 
 
-    display.DrawCanvas(pixels, width, height)
+
+	display.DrawCanvas(pixels, width, height)
+	
 }
 
 // Done so its easier to draw and mantain
@@ -502,8 +379,12 @@ func RGB(r, g, b uint8) uint32 {
 
 func startGame() {
 
+	// TODO move to its proper placement, temporarely placed here so its easier to test
+	drawMaleCharacterIcon()
+
 	// TODO implement in Windows
-	drawBlankGenderCharacterIcon()
+	// TODO uncomment when finished making the male and female icons
+	// drawBlankGenderCharacterIcon()
 
 	display.Printdisplay("Enter your name:")
 	playerName = display.Input("Enter your name:")
