@@ -195,7 +195,6 @@ func main() {
     display.Run()
 }
 
-
 func drawBlankGenderCharacterIcon() {
 
 	const width = 50
@@ -364,10 +363,54 @@ func drawMaleCharacterIcon() {
 		pixels[i] = whiteBackground
 	}
 
+	black := RGB(0, 0, 0)
 
+	// Horizontal black line at the base of the bust
+	for x := 10; x <= 40; x++ {
+		pixels[40*width+x] = black
+	}
+
+	// Neck black lines
+	for y := 30; y <= 40; y++ {
+		pixels[y*width+21] = black
+		pixels[y*width+29] = black
+	}
+
+	// Male jaw / lower-right semicircle
+	const (
+    	faceCentreX = 29
+    	faceCentreY = 20
+    	radius      = 10
+	)
+
+	// Draw the right-hand lower curve
+	for y := 0; y <= radius; y++ {
+
+    	distanceX := math.Sqrt(float64(radius*radius - y*y),)
+
+    	x := faceCentreX + int(math.Round(distanceX))
+
+    	// Fill pixels between the previous and current
+    	// positions to prevent gaps in the curve.
+    	if y > 0 {
+        	previousY := y - 1
+
+        	previousX := faceCentreX + int(math.Round(math.Sqrt(float64(radius*radius-previousY*previousY)),))
+
+        	minX := min(previousX, x)
+        	maxX := max(previousX, x)
+
+        	for px := minX; px <= maxX; px++ {
+            	pixels[(faceCentreY+y)*width+px] = black
+        	}
+    	} else {
+        	pixels[faceCentreY*width+x] = black
+    	}
+
+    	pixels[(faceCentreY+y)*width+x] = black
+	}
 
 	display.DrawCanvas(pixels, width, height)
-	
 }
 
 // Done so its easier to draw and mantain
