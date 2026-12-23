@@ -376,38 +376,51 @@ func drawMaleCharacterIcon() {
 		pixels[y*width+29] = black
 	}
 
-	// Male jaw / lower-right semicircle
+	// Jaw (lower-right semicircle)
 	const (
     	faceCentreX = 29
     	faceCentreY = 20
     	radius      = 10
+		curveFactor = 0.7
 	)
 
 	// Draw the right-hand lower curve
 	for y := 0; y <= radius; y++ {
+	
+		distanceX := math.Sqrt(float64(radius*radius-y*y))
+	
+		x := faceCentreX + int(math.Round(distanceX*curveFactor))
+	
+		// Fill pixels between the previous and current positions to prevent gaps.
+		if y > 0 {
+			previousY := y - 1
+	
+			previousX := faceCentreX + int(math.Round(
+				math.Sqrt(float64(radius*radius-previousY*previousY))*curveFactor,
+			))
+	
+			minX := min(previousX, x)
+			maxX := max(previousX, x)
+	
+			for px := minX; px <= maxX; px++ {
+				pixels[(faceCentreY+y)*width+px] = black
+			}
+		} else {
+			pixels[faceCentreY*width+x] = black
+		}
+	
+		pixels[(faceCentreY+y)*width+x] = black
+	}
 
-    	distanceX := math.Sqrt(float64(radius*radius - y*y),)
+	// Nose bridge (diagonal)
+	pixels[16*width+37] = black
+	pixels[17*width+38] = black
+	pixels[18*width+39] = black
+	pixels[19*width+40] = black
 
-    	x := faceCentreX + int(math.Round(distanceX))
-
-    	// Fill pixels between the previous and current
-    	// positions to prevent gaps in the curve.
-    	if y > 0 {
-        	previousY := y - 1
-
-        	previousX := faceCentreX + int(math.Round(math.Sqrt(float64(radius*radius-previousY*previousY)),))
-
-        	minX := min(previousX, x)
-        	maxX := max(previousX, x)
-
-        	for px := minX; px <= maxX; px++ {
-            	pixels[(faceCentreY+y)*width+px] = black
-        	}
-    	} else {
-        	pixels[faceCentreY*width+x] = black
-    	}
-
-    	pixels[(faceCentreY+y)*width+x] = black
+	// Nose (horizontal)
+	for x := 37; x <= 40; x++ {
+    	pixels[20*width+x] = black
 	}
 
 	display.DrawCanvas(pixels, width, height)
