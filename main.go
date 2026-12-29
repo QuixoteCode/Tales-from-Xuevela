@@ -232,7 +232,6 @@ func drawBlankGenderCharacterIcon() {
 	// Top curved line connecting both sides of the head
 	// Back of the head
 	// Front of the head
-	// Grey interior of the head - skin
 	for y := 10; y <= 30; y++ {
 		distanceY := y - faceCentreY
 
@@ -243,7 +242,7 @@ func drawBlankGenderCharacterIcon() {
 		leftLimit := backHeadCentrX - distanceX
 		rightLimit := faceCentreX + distanceX
 
-		// Grey interior of the head
+		// Grey interior of the head - skin
 		for x := leftLimit + 1; x < rightLimit; x++ {
 			pixels[y*width+x] = RGB(128, 128, 128)
 		}
@@ -413,15 +412,50 @@ func drawMaleCharacterIcon() {
 	}
 
 	// Nose bridge (diagonal)
-	pixels[16*width+37] = black
-	pixels[17*width+38] = black
-	pixels[18*width+39] = black
-	pixels[19*width+40] = black
+	pixels[17*width+27] = black
+	pixels[18*width+28] = black
+	pixels[19*width+29] = black
+	pixels[20*width+30] = black
+	pixels[21*width+31] = black
 
 	// Nose (horizontal)
-	for x := 37; x <= 40; x++ {
-    	pixels[20*width+x] = black
+	for x := 27; x <= 31; x++ {
+    	pixels[22*width+x] = black
 	}
+
+	// Top-right quarter-circle
+	const (
+    	cornerCentreX = 25
+    	cornerCentreY = 20
+    	radiusB       = 10
+    	curveFactorB  = 1.0
+	)
+
+	for y := 0; y <= radiusB; y++ {
+
+    	distanceX := math.Sqrt(float64(radiusB*radiusB-y*y))
+
+    	x := cornerCentreX + int(math.Round(distanceX*curveFactorB))
+
+    	if y > 0 {
+        	previousY := y - 1
+
+        	previousX := cornerCentreX + int(math.Round(math.Sqrt(float64(radiusB*radiusB-previousY*previousY))*curveFactorB,))
+
+        	minX := min(previousX, x)
+        	maxX := max(previousX, x)
+
+        	for px := minX; px <= maxX; px++ {
+            	pixels[(cornerCentreY-y)*width+px] = black
+        	}
+    	}
+
+    	pixels[(cornerCentreY-y)*width+x] = black
+	}
+
+	// Right (my right, not his right) eye
+	pixels[16*width+30] = black
+	pixels[16*width+31] = black
 
 	display.DrawCanvas(pixels, width, height)
 }
