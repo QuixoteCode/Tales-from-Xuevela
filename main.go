@@ -375,55 +375,89 @@ func drawMaleCharacterIcon() {
 		pixels[y*width+29] = black
 	}
 
-	// Jaw (lower-right semicircle)
+	// Jaw (lower-left (my left, not his left) semicircle)
 	const (
-    	faceCentreX = 29
-    	faceCentreY = 20
-    	radius      = 10
-		curveFactor = 0.7
+    	faceCentreXLeft = 21
+    	faceCentreYLeft = 20
+    	radiusLeft      = 10
+    	curveFactorLeft = 0.7
 	)
 
-	// Draw the right-hand lower curve
-	for y := 0; y <= radius; y++ {
+	// Draw the left-hand (my left, not his left) lower curve
+	for y := 0; y <= radiusLeft; y++ {
+
+    	distanceX := math.Sqrt(float64(radiusLeft*radiusLeft-y*y))
+
+    	x := faceCentreXLeft - int(math.Round(distanceX*curveFactorLeft))
+
+    	// Fill pixels between the previous and current positions to prevent gaps.
+    	if y > 0 {
+        	previousY := y - 1
+
+        	previousX := faceCentreXLeft - int(math.Round(math.Sqrt(float64(radiusLeft*radiusLeft-previousY*previousY))*curveFactorLeft,))
+
+        	minX := min(previousX, x)
+        	maxX := max(previousX, x)
+
+        	for px := minX; px <= maxX; px++ {
+            	pixels[(faceCentreYLeft+y)*width+px] = black
+        	}
+    	} else {
+        	pixels[faceCentreYLeft*width+x] = black
+    	}
+
+    	pixels[(faceCentreYLeft+y)*width+x] = black
+	}
+
+	// Jaw (lower-right (my right, not his right) semicircle)
+	const (
+    	faceCentreXRight = 29
+    	faceCentreYRight = 20
+    	radiusRight      = 10
+		curveFactorRight = 0.7
+	)
+
+	// Draw the right-hand (my right, not his right) lower curve
+	for y := 0; y <= radiusRight; y++ {
 	
-		distanceX := math.Sqrt(float64(radius*radius-y*y))
+		distanceX := math.Sqrt(float64(radiusRight*radiusRight-y*y))
 	
-		x := faceCentreX + int(math.Round(distanceX*curveFactor))
+		x := faceCentreXRight + int(math.Round(distanceX*curveFactorRight))
 	
 		// Fill pixels between the previous and current positions to prevent gaps.
 		if y > 0 {
 			previousY := y - 1
 	
-			previousX := faceCentreX + int(math.Round(
-				math.Sqrt(float64(radius*radius-previousY*previousY))*curveFactor,
+			previousX := faceCentreXRight + int(math.Round(
+				math.Sqrt(float64(radiusRight*radiusRight-previousY*previousY))*curveFactorRight,
 			))
 	
 			minX := min(previousX, x)
 			maxX := max(previousX, x)
 	
 			for px := minX; px <= maxX; px++ {
-				pixels[(faceCentreY+y)*width+px] = black
+				pixels[(faceCentreYRight+y)*width+px] = black
 			}
 		} else {
-			pixels[faceCentreY*width+x] = black
+			pixels[faceCentreYRight*width+x] = black
 		}
 	
-		pixels[(faceCentreY+y)*width+x] = black
+		pixels[(faceCentreYRight+y)*width+x] = black
 	}
 
 	// Nose bridge (diagonal)
-	pixels[17*width+27] = black
-	pixels[18*width+28] = black
-	pixels[19*width+29] = black
-	pixels[20*width+30] = black
-	pixels[21*width+31] = black
+	pixels[18*width+27] = black
+	pixels[19*width+28] = black
+	pixels[20*width+29] = black
+	pixels[21*width+30] = black
+	pixels[22*width+31] = black
 
 	// Nose (horizontal)
 	for x := 27; x <= 31; x++ {
-    	pixels[22*width+x] = black
+    	pixels[23*width+x] = black
 	}
 
-	// Top-right quarter-circle
+	// Top-right (my right, not his right) quarter-circle
 	const (
     	cornerCentreX = 25
     	cornerCentreY = 20
@@ -456,6 +490,17 @@ func drawMaleCharacterIcon() {
 	// Right (my right, not his right) eye
 	pixels[16*width+30] = black
 	pixels[16*width+31] = black
+
+	// Left (my left, not his left) eye
+	pixels[16*width+23] = black
+	pixels[16*width+24] = black
+
+	// Mouth
+	pixels[27*width+25] = black
+	pixels[27*width+26] = black
+	pixels[27*width+27] = black
+	pixels[27*width+28] = black
+	pixels[27*width+29] = black
 
 	display.DrawCanvas(pixels, width, height)
 }
